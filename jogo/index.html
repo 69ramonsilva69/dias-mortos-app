@@ -1653,6 +1653,10 @@ const muzzle=new THREE.PointLight(0xffa040,0,14,2);scene.add(muzzle);
 const skyGeo=new THREE.SphereGeometry(120,12,8),skyCol=new Float32Array(skyGeo.attributes.position.count*3);
 skyGeo.setAttribute('color',new THREE.BufferAttribute(skyCol,3));
 const sky=new THREE.Mesh(skyGeo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));sky.renderOrder=-10;sky.frustumCulled=false;scene.add(sky);
+// o céu acompanha o alcance da câmera (que encolhe à noite, na chuva e na neblina); fixo em 120 m ele era cortado no meio da tela
+const SUNO=new THREE.Vector3(0,1,0),MOONO=new THREE.Vector3(0,1,0);
+function fitSky(){const c=camera.position,k=camera.far*.92/120;sky.scale.setScalar(k);stars.scale.setScalar(k);sky.position.copy(c);stars.position.copy(c);
+  sunSpr.position.copy(c).addScaledVector(SUNO,k);sunSpr.scale.set(40*k,40*k,1);moonSpr.position.copy(c).addScaledVector(MOONO,k);moonSpr.scale.set(20*k,20*k,1)}
 function discTex(inner,outer){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,inner);gr.addColorStop(.25,inner);gr.addColorStop(1,outer);g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
 const sunSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:discTex('rgba(255,240,200,1)','rgba(255,200,120,0)'),blending:THREE.AdditiveBlending,fog:false,depthWrite:false,transparent:true}));sunSpr.scale.set(40,40,1);scene.add(sunSpr);
 const moonSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:discTex('rgba(220,230,255,1)','rgba(150,170,255,0)'),blending:THREE.AdditiveBlending,fog:false,depthWrite:false,transparent:true}));moonSpr.scale.set(20,20,1);scene.add(moonSpr);
@@ -2228,8 +2232,8 @@ function applyLight(){
   const pa=skyGeo.attributes.position;
   for(let i=0;i<pa.count;i++){const t=Math.pow(Math.max(0,pa.getY(i)/120),.55);skyCol[i*3]=lerp(cTmp.r,cTop.r,t);skyCol[i*3+1]=lerp(cTmp.g,cTop.g,t);skyCol[i*3+2]=lerp(cTmp.b,cTop.b,t)}
   skyGeo.attributes.color.needsUpdate=true;
-  sunSpr.position.copy(camera.position).addScaledVector(sunDir,100);sunSpr.material.opacity=day?clamp(sunDir.y*3,0,1)*.9*(1-WX.d):0;
-  _mv.set(-sunDir.x*90,Math.max(8,sunDir.y*90),-sunDir.z*90);moonSpr.position.copy(camera.position).add(_mv);moonSpr.material.opacity=!day?clamp(sunDir.y*3,0,1)*.7*(1-WX.d):0;
+  SUNO.copy(sunDir).multiplyScalar(100);sunSpr.material.opacity=day?clamp(sunDir.y*3,0,1)*.9*(1-WX.d):0;
+  _mv.set(-sunDir.x*90,Math.max(8,sunDir.y*90),-sunDir.z*90);MOONO.copy(_mv);moonSpr.material.opacity=!day?clamp(sunDir.y*3,0,1)*.7*(1-WX.d):0;
 }
 
 /* ================= ZUMBIS ================= */
@@ -4000,7 +4004,7 @@ function openMap(){
   $('mapScreen').classList.add('on');sizeMap();MP.cx=P.x;MP.cz=P.z;MP.k=Math.max(1.3,mapFit());mapClamp();drawMap();
 }
 // dentro do app Android: sem botão de tela cheia e com o botão Voltar do celular
-const VER='8.9',APP=/DiasMortosApp/.test(navigator.userAgent);
+const VER='8.9.1',APP=/DiasMortosApp/.test(navigator.userAgent);
 $('ver').textContent='v'+VER;if(APP)$('bFull').style.display='none';
 window.appBack=()=>{ // devolve true quando o jogo tratou o Voltar; false = o app pergunta se quer sair
   if($('audio').classList.contains('on')){closeAudio();return true}
@@ -4139,7 +4143,7 @@ function cameraAndRender(dt,menu){
   P.pitchKick=(P.pitchKick||0)*.85;
   camera.getWorldDirection(fwd);
   flash.position.copy(camera.position);flash.target.position.copy(camera.position).add(fwd.multiplyScalar(10));
-  stars.position.copy(camera.position);sky.position.copy(camera.position);
+  fitSky();
   glintMat.opacity=.55+.4*Math.sin(S.clock*4);
   const _sz=menu?0:scopeZ();camera.fov=_sz?70/_sz:70;$('scope').classList.toggle('on',!!_sz);
   applyLight();camera.updateProjectionMatrix();
@@ -4179,7 +4183,7 @@ function deathCam(dt){if(!DTH.on)return;DTH.t+=dt;if(DTH.t>=3.6&&!$('dead').clas
   HERO.pose('die',DTH.t*1.25);const e=Math.min(1,DTH.t/.9),s=e*e*(3-2*e),r=DTH.r*s;
   camera.position.set(P.x+Math.sin(DTH.a)*r,DTH.y+1.62+.35*s,P.z+Math.cos(DTH.a)*r);camera.fov=70;camera.rotation.set(0,0,0);
   const d2=Math.max(.6,r),ty=1.2-.75*Math.min(1,DTH.t/2.6);camera.rotation.y=DTH.a;camera.rotation.x=-Math.atan2(1.97-ty,d2)*s;
-  doll.visible=r>.45;flash.position.copy(camera.position);flash.target.position.set(P.x,DTH.y+.5,P.z);sky.position.copy(camera.position);stars.position.copy(camera.position);$('scope').classList.remove('on');
+  doll.visible=r>.45;flash.position.copy(camera.position);flash.target.position.set(P.x,DTH.y+.5,P.z);fitSky();$('scope').classList.remove('on');
   applyLight();camera.updateProjectionMatrix();updNPC(dt,P.x,P.z);drawZombies();renderer.autoClear=true;renderer.render(scene,camera)}
 function resize(){
   // o HUD foi desenhado em 727x327: cresce ou encolhe junto com a tela
