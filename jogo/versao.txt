@@ -1,7 +1,8 @@
-n 89
-v 8.9
-nota Teste do aviso de atualização: confira se aparece v8.9 no canto da tela inicial
-arq 43c15f7e141f85ebf212a7dbf42ba35fbadb896d0c59dbd80044ee272d671866 2496163 index.html
+n 90
+v 8.9.1
+nota Corrigida a mancha gigante no meio do céu
+nota A lua e as estrelas agora aparecem à noite
+arq e2a2e317fe2b8764920ed193f038220216f36ee63a147f2a2f555749c30235e2 2496499 index.html
 arq b715803f0a6c30b321bf728a750f87ae4273befd8521da954ad79ee8e9c9aa7a 1169075 music/abrigo.mp3
 arq 11ef6107268bfcd17a0c0831520c52414e44524f240f9efd33544922a92caddc 1296971 music/cidade_morta.mp3
 arq 742c00238959d5106e6528e1a381e3a20c3739ccef4fd253c2dde5d52177eb8b 1360919 music/depois_do_sol.mp3
@@ -12,4 +13,4 @@ arq bd97fa33abbf4fb73556a7d4905df617c4dcb36925bdf703acdb1d360cbbf3ca 870235 musi
 arq 2194d0b26c294d0087145584d55a4acfb09324ba56b24c10db0485a6e67df5ca 1041180 music/resgate.mp3
 arq 09e6b157ff687e17663fe14db51e921741139a60b40fbf5b96210d7964abb41c 1360919 music/ruas_vazias.mp3
 arq 466a0db18d08b92e1999e78f1be997c5db55040bb88c8de11cf727c98c7d4922 1169075 music/ultima_transmissao.mp3
-ref ae19c43ee83ebccd944d8292e5631ca1fb513b85
+ref 6b78f8f4182244cfc67ff8a6054da9940d64ab5b
