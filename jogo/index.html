@@ -3727,21 +3727,48 @@ function escStart(){if(ESC.on)return;escMk();ESC.on=true;ESC.cine=false;ESC.ph='
   const s=gt===SZ.gates[0]?1:-1;ESC.g=[-1,1].map((k,i)=>({id:900+i,isP:true,h:ESC.h[i],side:k,x:gt.x+s*3.1,z:gt.z+k*4.8,lv:0,y:.145,yaw:s*Math.PI/2,sp:0,w:0,ph:i*2}));
   toast('Guardas: "Seu tempo está acabando. Vamos te acompanhar até a saída."',true)}
 function escStop(){ESC.on=ESC.cine=false;ESC.ph='';S.escHide=0;for(const h of ESC.h||[])h.root.visible=false;if(ESC.doll){dollScene.add(doll);doll.position.set(0,0,0);doll.rotation.set(0,0,0);ESC.doll=false}$('fade').style.opacity=0;if(S.state==='play')$('hud').hidden=false}
-function escGo(g,tx,tz,v,dt){ // anda até o ponto contornando barracas
-  let gx=tx,gz=tz;const d=Math.hypot(tx-g.x,tz-g.z);if(d>1.2&&cityRoute(g,P.x,P.z,true)){gx=_rt.x;gz=_rt.z}
-  let mx=gx-g.x,mz=gz-g.z;if(g.sd>0&&!(g.gh>0)){const k=g.try%2?1:-1,m=mx;mx=-mz*k-mx*.3;mz=m*k-mz*.3}const l=Math.hypot(mx,mz)||1,s=Math.min(v,Math.max(0,d-.08)*5);const ox=g.x,oz=g.z;g.x+=mx/l*s*dt;g.z+=mz/l*s*dt;
-  const px=g.x-P.x,pz=g.z-P.z,pd=Math.hypot(px,pz);if(pd<.72&&pd>1e-3){g.x=P.x+px/pd*.72;g.z=P.z+pz/pd*.72}if(!(g.gh>0))collide(g,.28,0,0);
-  // preso num móvel: tenta sair de lado; se não der, atravessa por um instante
-  if(g.gh>0)g.gh-=dt;if(g.sd>0){g.sd-=dt}else if(d>1.6&&Math.hypot(g.x-ox,g.z-oz)<.35*s*dt){g.stk=(g.stk||0)+dt;if(g.stk>.35){g.stk=0;g.try=(g.try||0)+1;g.sd=.45;if(g.try%3===0)g.gh=.7}}else{g.stk=0;if(d<1.6)g.try=0}
+// ---- mapa do pátio só para os guardas: todos os objetos (também os postes das cabanas, que não têm colisão), folga e cabanas ----
+const YD={n:204,c:.25,cl:null,rf:null,ob:null};
+function yardMap(){if(YD.cl)return;const n=YD.n,C=YD.c,mx=(SZ.x0+SZ.x1)/2,mz=(SZ.z0+SZ.z1)/2,rx=SZ.rx,rz=SZ.rz,O=[],R=[];
+  YD.x=SZ.x0-.5;YD.z=SZ.z0-.5;
+  for(const c of cols)if(!c.gate&&!c.off&&(c.lv===undefined||c.lv===0)&&!(c.top<.3)&&c.x1>YD.x&&c.x0<SZ.x1+.5&&c.z1>YD.z&&c.z0<SZ.z1+.5)O.push([c.x0,c.z0,c.x1,c.z1]);
+  const post=(x,z,r)=>O.push([x-r,z-r,x+r,z+r]);
+  for(const x of [mx-2.5,mx+2.5])for(const z of [mz-.5,mz+2.6])post(x,z,.08);
+  for(const x of [rx-1,rx+2.2])for(const z of [rz-1.9,rz+1.9])post(x,z,.07);
+  for(const [x,z] of SZ.lamps)post(x,z,.07);
+  R.push([mx-2.9,mz-1.1,mx+2.9,mz+3],[rx-1.38,rz-2.28,rx+2.58,rz+2.28]);
+  for(const [x,z] of [[SZ.x0+5,SZ.z0+4],[SZ.x0+14,SZ.z0+4],[SZ.x1-11,SZ.z1-8],[SZ.x1-11,SZ.z0+4],[SZ.x0+5,SZ.z1-8]])R.push([x,z,x+6,z+4]);
+  const cl=new Float32Array(n*n).fill(1.3),rf=new Uint8Array(n*n);
+  const each=(r,m,f)=>{for(let b=Math.max(0,Math.floor((r[1]-m-YD.z)/C));b<=Math.min(n-1,Math.ceil((r[3]+m-YD.z)/C));b++)for(let a=Math.max(0,Math.floor((r[0]-m-YD.x)/C));a<=Math.min(n-1,Math.ceil((r[2]+m-YD.x)/C));a++){const x=YD.x+(a+.5)*C,z=YD.z+(b+.5)*C;f(b*n+a,Math.hypot(Math.max(r[0]-x,0,x-r[2]),Math.max(r[1]-z,0,z-r[3])))}};
+  for(const r of O)each(r,1.3,(k,d)=>{if(d<cl[k])cl[k]=d});for(const r of R)each(r,.9,(k,d)=>{if(d<.9)rf[k]=1});
+  YD.ob=O;YD.roof=R;YD.cl=cl;YD.rf=rf}
+function yClear(x,z){yardMap();let m=9;for(const r of YD.ob){const d=Math.hypot(Math.max(r[0]-x,0,x-r[2]),Math.max(r[1]-z,0,z-r[3]));if(d<m)m=d}return m} // folga exata até o objeto mais próximo
+function yPush(p,r){for(let it=0;it<3;it++)for(const o of YD.ob){const qx=clamp(p.x,o[0],o[2]),qz=clamp(p.z,o[1],o[3]),dx=p.x-qx,dz=p.z-qz,d=Math.hypot(dx,dz);if(d>=r)continue;
+    if(d>1e-4){p.x=qx+dx/d*r;p.z=qz+dz/d*r}else{const a=p.x-o[0],b=o[2]-p.x,c=p.z-o[1],e=o[3]-p.z,m=Math.min(a,b,c,e);if(m===a)p.x=o[0]-r;else if(m===b)p.x=o[2]+r;else if(m===c)p.z=o[1]-r;else p.z=o[3]+r}}}
+const yCell=(x,z)=>clamp(Math.floor((z-YD.z)/YD.c),0,YD.n-1)*YD.n+clamp(Math.floor((x-YD.x)/YD.c),0,YD.n-1);
+const yCost=(k,w)=>{const c=YD.cl[k];return 1+(c<=.02?3000:c<.3?300:c<w?25*(1+w-c):0)+(YD.rf[k]?6:0)};
+function yLine(ax,az,bx,bz,w){const L=Math.hypot(bx-ax,bz-az),m=Math.max(1,Math.ceil(L/.12));let t=0;for(let i=0;i<=m;i++)t+=yCost(yCell(ax+(bx-ax)*i/m,az+(bz-az)*i/m),w);return t/(m+1)*L}
+function yPath(ax,az,bx,bz,w){ // A* com custo; w = folga desejada. Devolve os pontos já simplificados
+  yardMap();const n=YD.n,s=yCell(ax,az),e=yCell(bx,bz),N=n*n,G=YD.G||(YD.G=new Float32Array(N)),F=YD.F||(YD.F=new Int32Array(N));G.fill(1e9);const ex=e%n,ez=e/n|0;
+  const H=[],K=[],h=k=>{const x=Math.abs(k%n-ex),z=Math.abs((k/n|0)-ez);return Math.max(x,z)+.414*Math.min(x,z)},push=(k,v)=>{let i=H.length;H.push(k);K.push(v);while(i){const p=(i-1)>>1;if(K[p]<=v)break;H[i]=H[p];K[i]=K[p];i=p}H[i]=k;K[i]=v},pop=()=>{const r=H[0],rk=K[0],k=H.pop(),v=K.pop(),m=H.length;if(m){let i=0;for(;;){let c=i*2+1;if(c>=m)break;if(c+1<m&&K[c+1]<K[c])c++;if(K[c]>=v)break;H[i]=H[c];K[i]=K[c];i=c}H[i]=k;K[i]=v}pop.k=rk;return r};
+  G[s]=0;F[s]=-1;push(s,h(s));while(H.length){const k=pop();if(k===e)break;if(pop.k>G[k]+h(k)+1e-3)continue;const x=k%n,z=k/n|0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){if(!i&&!j||x+i<0||z+j<0||x+i>=n||z+j>=n)continue;const q=k+j*n+i,g=G[k]+(i&&j?1.414:1)*yCost(q,w);if(g<G[q]-1e-4){G[q]=g;F[q]=k;push(q,g+h(q))}}}
+  const R=[];for(let k=e;k!==-1;k=F[k])R.push([YD.x+(k%n+.5)*YD.c,YD.z+((k/n|0)+.5)*YD.c,G[k]]);R.reverse();R[0][0]=ax;R[0][1]=az;R[R.length-1][0]=bx;R[R.length-1][1]=bz;
+  const o=[[ax,az]];for(let i=0;i<R.length-1;){let t=i+1;for(let q=R.length-1;q>i+1;q-=(q-i>24?4:1))if(yLine(R[i][0],R[i][1],R[q][0],R[q][1],w)<=(R[q][2]-R[i][2])*YD.c*1.02+.05){t=q;break}o.push([R[t][0],R[t][1]]);i=t}return o}
+// lugar livre em volta do jogador, o mais perto possível da posição desejada
+function escSlot(g,tx,tz){const a0=Math.atan2(tx-P.x,tz-P.z),r=Math.hypot(tx-P.x,tz-P.z);for(const rr of [r,.75,1.7,2.3])for(const o of [0,.4,-.4,.8,-.8,1.3,-1.3,1.9,-1.9,2.5,-2.5,3.14]){const x=P.x+Math.sin(a0+o)*rr,z=P.z+Math.cos(a0+o)*rr;if(yClear(x,z)<.3||rr<1.7&&yClear((x+P.x)/2,(z+P.z)/2)<.12)continue;const q=ESC.g[0]===g?ESC.g[1]:ESC.g[0];if(g===ESC.g[1]&&q.tx!==undefined&&Math.hypot(q.tx-x,q.tz-z)<.6)continue;g.tx=x;g.tz=z;return}g.tx=P.x;g.tz=P.z}
+function escGo(g,tx,tz,v,dt){ // anda até o ponto contornando objetos e cabanas; nunca atravessa nada
+  yardMap();const d=Math.hypot(tx-g.x,tz-g.z);g.rt=(g.rt||0)-dt;
+  if(d>.5&&(!g.pt||g.rt<=0&&Math.hypot(g.px-tx,g.pz-tz)>.3||g.rt<-1.5)){g.pt=yPath(g.x,g.z,tx,tz,.42);g.pi=1;g.px=tx;g.pz=tz;g.rt=.35+.1*(g.side+1)}
+  let gx=tx,gz=tz;if(d>.5&&g.pt){while(g.pi<g.pt.length-1&&Math.hypot(g.pt[g.pi][0]-g.x,g.pt[g.pi][1]-g.z)<.22)g.pi++;const p=g.pt[Math.min(g.pi,g.pt.length-1)];gx=p[0];gz=p[1]}else g.pt=null;
+  const mx=gx-g.x,mz=gz-g.z,l=Math.hypot(mx,mz)||1,s=Math.min(v,Math.max(0,d-.08)*5,l/dt),ox=g.x,oz=g.z;g.x+=mx/l*s*dt;g.z+=mz/l*s*dt;
+  const px=g.x-P.x,pz=g.z-P.z,pd=Math.hypot(px,pz);if(pd<.6&&pd>1e-3){g.x=P.x+px/pd*.6;g.z=P.z+pz/pd*.6}yPush(g,.27);
   const mv=Math.hypot(g.x-ox,g.z-oz)/dt;g.sp+=(mv-g.sp)*Math.min(1,dt*10);const ty=g.sp>.7?Math.atan2(g.x-ox,g.z-oz):Math.atan2(P.x-g.x,P.z-g.z);let dy=ty-g.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));g.yaw+=dy*Math.min(1,dt*8);return d}
-function escPath(g){ // caminho do jogador até a linha do portão
-  const s=g===SZ.gates[0]?1:-1,ix=g.x+s*1.6,f=newCF(),pts=[[P.x,P.z]];cityWant(ix,g.z);while(_cq.length)cityTick(50);cityBuild(f,ix,g.z);
-  let x=P.x,z=P.z;for(let i=0;i<60&&Math.hypot(x-ix,z-g.z)>.7;i++){const n=cityLine(x,z,ix,g.z)?null:navTo(f,x,z);if(!n)break;x=n.x;z=n.z;pts.push([x,z])}
-  pts.push([ix,g.z],[g.x-s*.2,g.z]);let L=0;const c=[0];for(let i=1;i<pts.length;i++)c.push(L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return {pts,c,L}}
+function escPath(g){ // caminho do grupo até a linha do portão, com folga para os três
+  const s=g===SZ.gates[0]?1:-1,pts=yPath(P.x,P.z,g.x+s*1.6,g.z,1);pts.push([g.x-s*.2,g.z]);let L=0;const c=[0];for(let i=1;i<pts.length;i++)c.push(L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return {pts,c,L}}
 function pathAt(p,s,o){s=clamp(s,0,p.L);let i=1;while(i<p.pts.length-1&&p.c[i]<s)i++;const a=p.pts[i-1],b=p.pts[i],k=clamp((s-p.c[i-1])/((p.c[i]-p.c[i-1])||1),0,1);o.x=a[0]+(b[0]-a[0])*k;o.z=a[1]+(b[1]-a[1])*k;return o}
 function escGrab(){ // os dois pegaram: começa a cena
   const g=szGate(),s=g===SZ.gates[0]?-1:1;closeShop();cancelSearch();if(INV.open)closeInv();input.lx=input.ly=0;input.atk=false;stickOff();P.zi=0;P.reload=null;P.burstLeft=0;P.crouch=false;setOn('crouch',false);P.run=false;setOn('run',false);P.jy=0;P.jumping=false;
-  Object.assign(ESC,{cine:true,ph:'drag',t:0,s:0,gt:g,dir:s,path:escPath(g),yaw:Math.atan2(-Math.sin(P.yaw),-Math.cos(P.yaw)),cam:null});ESC.v=Math.max(3.1,ESC.path.L/5.5);
+  Object.assign(ESC,{cine:true,ph:'drag',t:0,s:0,gt:g,dir:s,path:escPath(g),yaw:Math.atan2(-Math.sin(P.yaw),-Math.cos(P.yaw)),cam:null,go:0,gt0:0,tw:undefined});{const q=pathAt(ESC.path,.9,{x:0,z:0}),d=g=>Math.hypot(g.x-q.x,g.z-q.z);ESC.fr=d(ESC.g[0])<d(ESC.g[1])?-1:1}ESC.v=Math.max(3.1,ESC.path.L/5.5);
   let best=null;for(const o of [0,1.2,-1.2,2.2,-2.2])for(const d of [4.2,3.4]){const x=g.ex+s*d,z=g.z+o;const p={x,z};if(!best&&!collide(p,.5,0,0))best=[x,z]}ESC.land=best||[g.ex+s*1.2,g.z];
   $('hud').hidden=true;dressDoll();for(const o of dollAtt)o.visible=true;if(HELD.m)HELD.m.visible=false;HELD.k=null;scene.add(doll);doll.visible=true;ESC.doll=true;
   const v=spat(P.x,P.z,0,20);if(v){tone(150,.18,'sawtooth',.3,-40,0,500);noise(.15,.3,800,0)}}
@@ -3754,17 +3781,22 @@ function updEsc(dt){
     let ux=(G[0].x+G[1].x)/2-P.x,uz=(G[0].z+G[1].z)/2-P.z;{const l=Math.hypot(ux,uz);if(l>.3){ux/=l;uz/=l}else{ux=-fx;uz=-fz}}
     const lf=(G[0].x-G[1].x)*uz-(G[0].z-G[1].z)*ux>0?1:-1; // cada um fica no lado em que já está, para não se cruzarem
     for(const g of G){const r=ESC.ph==='grab',q=g.side<0?lf:-lf,bk=r?-.05:1.35,sd=r?.7:.8,rx=-fz,rz=fx;let tx=r?P.x-fx*bk+rx*sd*g.side:P.x+ux*bk+uz*sd*q,tz=r?P.z-fz*bk+rz*sd*g.side:P.z+uz*bk-ux*sd*q;
-      if(!r&&Math.hypot(P.x-g.x,P.z-g.z)<2.1){tx=g.x;tz=g.z}
-      if(out){tx=g.x;tz=g.z} // saiu sozinho: ficam olhando do portão
-      const d=escGo(g,tx,tz,r?8.2:Math.hypot(P.x-g.x,P.z-g.z)>5?6.4:4.6,dt);if(Math.hypot(P.x-g.x,P.z-g.z)<1.15)near++}
-    const a=G[0],b=G[1],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<.7&&d>1e-3){const k=(.7-d)/2/d;a.x-=dx*k;a.z-=dz*k;b.x+=dx*k;b.z+=dz*k}
+      if(!r&&Math.hypot(P.x-g.x,P.z-g.z)<2.1){g.tx=g.x;g.tz=g.z}else escSlot(g,tx,tz);
+      if(out){g.tx=g.x;g.tz=g.z} // saiu sozinho: ficam olhando do portão
+      const d=escGo(g,g.tx,g.tz,r?8.2:Math.hypot(P.x-g.x,P.z-g.z)>5?6.4:4.6,dt);if(Math.hypot(P.x-g.x,P.z-g.z)<1.15)near++}
+    const a=G[0],b=G[1],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<.7&&d>1e-3){const k=(.7-d)/2/d;a.x-=dx*k;a.z-=dz*k;b.x+=dx*k;b.z+=dz*k;yPush(a,.27);yPush(b,.27)}
     if(ESC.ph==='grab'&&!out&&(near===2||ESC.t>3.2))escGrab();
     return}
   const g=ESC.gt,s=ESC.dir;
   if(ESC.ph==='drag'){
-    ESC.s+=ESC.v*Math.min(1,ESC.t/.6)*dt;pathAt(ESC.path,ESC.s,_eA);pathAt(ESC.path,ESC.s+.8,_eB);let ty=Math.hypot(_eB.x-_eA.x,_eB.z-_eA.z)>.05?Math.atan2(_eB.x-_eA.x,_eB.z-_eA.z):s*Math.PI/2,dy=ty-ESC.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));ESC.yaw+=dy*Math.min(1,dt*6);
-    P.x=_eA.x;P.z=_eA.z;const cx=Math.cos(ESC.yaw),sx=-Math.sin(ESC.yaw),k=Math.min(1,ESC.t/.35);
-    G.forEach(q=>{const x=P.x+cx*.56*q.side,z=P.z+sx*.56*q.side;q.x+=(x-q.x)*k;q.z+=(z-q.z)*k;let a=ESC.yaw-q.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));q.yaw+=a*Math.min(1,dt*10);q.sp=ESC.v});
+    if(ESC.go||(ESC.go=ESC.t>1||ESC.t>.1&&G.every(q=>q.ok)))ESC.s+=ESC.v*Math.min(1,(ESC.gt0=(ESC.gt0||0)+dt)/.5)*dt;
+    pathAt(ESC.path,ESC.s,_eA);pathAt(ESC.path,ESC.s+.8,_eB);let ty=Math.hypot(_eB.x-_eA.x,_eB.z-_eA.z)>.05?Math.atan2(_eB.x-_eA.x,_eB.z-_eA.z):s*Math.PI/2,dy=ty-ESC.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));ESC.yaw+=dy*Math.min(1,dt*6);
+    P.x=_eA.x;P.z=_eA.z;const cx=Math.cos(ESC.yaw),sx=-Math.sin(ESC.yaw);
+    // passagem estreita: vão em fila (um puxa na frente, o outro segura atrás); com espaço, um de cada lado
+    let cm=2;for(const o of [-.9,-.45,0,.45,.9]){pathAt(ESC.path,ESC.s+o,_eB);cm=Math.min(cm,yClear(_eB.x,_eB.z))}const tt=clamp((.9-cm)/.3,0,1);ESC.tw=ESC.tw===undefined?tt:ESC.tw+(tt-ESC.tw)*Math.min(1,dt*6);
+    G.forEach(q=>{const w=ESC.tw,o=q.side*ESC.fr*.72*w;let x,z;if(ESC.s+o<0&&w>.3){x=q.x;z=q.z}else{pathAt(ESC.path,ESC.s+o,_eB);x=_eB.x+cx*.56*q.side*(1-w);z=_eB.z+sx*.56*q.side*(1-w)}
+      const dx=x-q.x,dz=z-q.z,l=Math.hypot(dx,dz),m=Math.min(l,Math.min(ESC.v*2.2,8)*dt),ox=q.x,oz=q.z;q.ok=l<.3;if(l>1e-4){q.x+=dx/l*m;q.z+=dz/l*m}yPush(q,.24);
+      let a=ESC.yaw-q.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));q.yaw+=a*Math.min(1,dt*10);q.sp+=(Math.hypot(q.x-ox,q.z-oz)/dt-q.sp)*Math.min(1,dt*10)});
     ESC.stp=(ESC.stp||0)+ESC.v*dt;if(ESC.stp>.8){ESC.stp=0;noise(.07,.12,500,0)}
     if(ESC.s>=ESC.path.L){ESC.ph='swing';ESC.t=0;ESC.fx=P.x;ESC.fz=P.z}
   }else if(ESC.ph==='swing'){for(const q of G)q.sp=0;P.x=ESC.fx-s*Math.sin(Math.min(1,ESC.t/.42)*Math.PI)*.38; // balançam para pegar impulso
@@ -4281,7 +4313,7 @@ function openMap(){
   $('mapScreen').classList.add('on');sizeMap();MP.cx=P.x;MP.cz=P.z;MP.k=Math.max(1.3,mapFit());mapClamp();drawMap();
 }
 // dentro do app Android: sem botão de tela cheia e com o botão Voltar do celular
-const VER='9.1',APP=/DiasMortosApp/.test(navigator.userAgent);
+const VER='9.1.1',APP=/DiasMortosApp/.test(navigator.userAgent);
 $('ver').textContent='v'+VER;if(APP)$('bFull').style.display='none';
 window.appInset=(l,r)=>{const s=document.documentElement.style;s.setProperty('--sl',l+'px');s.setProperty('--sr',r+'px')};
 $('recs').textContent=recLine();
@@ -4485,7 +4517,7 @@ markQ();resize();buildHud();
 resetGame(null);showTitle();showWeapon();
 requestAnimationFrame(frame);
 $('loading').classList.add('off');
-window.__dm={save,ESC,TGU,updTower,escStart,endPrep,startPrep,GUARD,drawGuards,seenAt,cityRoute,cityWant,cityTick,cityField,cityBuild,CG,CW,CTD,_cq,win,updateZ,summary,roofAt,blocked3,spawns,attack,navOk,navField,route,_rtv:()=>_rt,NAV,newZombie,freeSpot,ZM,camera,gunModel,showWeapon,HERO,NPCS,DTH,die,cfg,input,szGate,updWx,WX,WXT,wxSet,MU,muLevel,muTick,busG,openAudio,closeAudio,roofH,thunder,projs,fires,throwNow,thrCycle,explode,ignite,lureAt,MSN,openMsn,closeMsn,acceptMsn,turnInMsn,rollOffers,missionKill,msnDone,msnProg,objText,WTOW,HELI,HELIP,SZ,SHOP,openShop,shopDo,shopTap,dayN,camPos:()=>camera.position,shootRay,shotZ,zCaps,zsfx,spat,audioInit,A,blocked,jump,toggleCrouch,openMap,closeMap,specials,buildings,collide,doors,stairs,containers,S,P,D,INV,zombies,startGame,update,hurtPlayer,attack,horde,findInteract,toggleDoor,levelStep,doInteract,equipItem,addToBag,mkItem,makeLoot,openInv,closeInv,invRender,renderer,openEdit,closeEdit,damageZ,rampAt,drawZombies,get fps(){return fps},iconOf,cycleWeapon,startReload};
+window.__dm={save,ESC,YD,yClear,yardMap,yPath,TGU,updTower,escStart,endPrep,startPrep,GUARD,drawGuards,seenAt,cityRoute,cityWant,cityTick,cityField,cityBuild,CG,CW,CTD,_cq,win,updateZ,summary,roofAt,blocked3,spawns,attack,navOk,navField,route,_rtv:()=>_rt,NAV,newZombie,freeSpot,ZM,camera,gunModel,showWeapon,HERO,NPCS,DTH,die,cfg,input,szGate,updWx,WX,WXT,wxSet,MU,muLevel,muTick,busG,openAudio,closeAudio,roofH,thunder,projs,fires,throwNow,thrCycle,explode,ignite,lureAt,MSN,openMsn,closeMsn,acceptMsn,turnInMsn,rollOffers,missionKill,msnDone,msnProg,objText,WTOW,HELI,HELIP,SZ,SHOP,openShop,shopDo,shopTap,dayN,camPos:()=>camera.position,shootRay,shotZ,zCaps,zsfx,spat,audioInit,A,blocked,jump,toggleCrouch,openMap,closeMap,specials,buildings,collide,doors,stairs,containers,S,P,D,INV,zombies,startGame,update,hurtPlayer,attack,horde,findInteract,toggleDoor,levelStep,doInteract,equipItem,addToBag,mkItem,makeLoot,openInv,closeInv,invRender,renderer,openEdit,closeEdit,damageZ,rampAt,drawZombies,get fps(){return fps},iconOf,cycleWeapon,startReload};
 })();
 </script>
 </body>
