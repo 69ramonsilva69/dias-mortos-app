@@ -1,7 +1,7 @@
-n 94
-v 9.1.1
-nota Guardas que retiram você não atravessam mais as cabanas
-arq 87fc89927f0c4601eea505c14f5161e1d3f83dfa4d72a9c27a79a3ca2d70d210 2537181 index.html
+n 95
+v 9.1.2
+nota Braços dos guardas que carregam você corrigidos
+arq 07d2734b47583bc45a3a0f6a3d6a8136c1191e379a677614a2bfb48ed76fe2ee 2538886 index.html
 arq b715803f0a6c30b321bf728a750f87ae4273befd8521da954ad79ee8e9c9aa7a 1169075 music/abrigo.mp3
 arq 11ef6107268bfcd17a0c0831520c52414e44524f240f9efd33544922a92caddc 1296971 music/cidade_morta.mp3
 arq 742c00238959d5106e6528e1a381e3a20c3739ccef4fd253c2dde5d52177eb8b 1360919 music/depois_do_sol.mp3
@@ -12,4 +12,4 @@ arq bd97fa33abbf4fb73556a7d4905df617c4dcb36925bdf703acdb1d360cbbf3ca 870235 musi
 arq 2194d0b26c294d0087145584d55a4acfb09324ba56b24c10db0485a6e67df5ca 1041180 music/resgate.mp3
 arq 09e6b157ff687e17663fe14db51e921741139a60b40fbf5b96210d7964abb41c 1360919 music/ruas_vazias.mp3
 arq 466a0db18d08b92e1999e78f1be997c5db55040bb88c8de11cf727c98c7d4922 1169075 music/ultima_transmissao.mp3
-ref 399f0d22dd861b1e7e305d5f5fae6176ee912408
+ref ceed4b50ce2296df9de861078e97020fa8ab0347
