@@ -162,6 +162,11 @@ button{font-family:var(--font-ui)}
 .ib.red{border-color:var(--blood);color:#f0a59e}
 #invBody{display:grid;grid-template-columns:minmax(232px,34%) auto minmax(0,1fr);gap:6px;min-height:0}
 .pane{background:#121513;border:1px solid #262a27;border-radius:4px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.pane{position:relative}
+.pane.up::before,.pane.dn::after{position:absolute;left:0;right:0;height:22px;z-index:3;pointer-events:none;text-align:center;font-size:13px;line-height:22px;color:var(--amber)}
+.pane.up::before{content:'▲';top:25px;background:linear-gradient(#121513 30%,transparent)}
+.pane.dn::after{content:'▼';bottom:0;background:linear-gradient(transparent,#121513 70%)}
+.it.lift{outline:2px solid var(--amber);outline-offset:-2px;filter:brightness(1.35)}
 .pane h4{margin:0;padding:4px 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid #262a27;display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
 .gw{overflow-y:auto;overflow-x:hidden;padding:5px;flex:1;min-height:0;touch-action:pan-y}
 .grid{position:relative;background-color:#0e100f;background-image:linear-gradient(rgba(220,217,199,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(220,217,199,.08) 1px,transparent 1px);background-size:var(--cell) var(--cell);border:1px solid rgba(220,217,199,.12)}
@@ -3679,7 +3684,7 @@ function openInv(src){
   if(S.state!=='play'||!P.alive)return;
   cancelSearch();INV.open=true;INV.src=src;INV.box=src?src.box:null;INV.sel=null;
   input.lx=input.ly=0;input.atk=false;atkHeld=0;stickOff();lookId=null;
-  $('inv').classList.add('on');invRender();
+  $('inv').classList.add('on');bagStop();$('gBag').parentElement.scrollTop=0;invRender();
 }
 function closeInv(){
   if(!INV.open)return;INV.open=false;INV.box=null;INV.src=null;INV.sel=null;$('inv').classList.remove('on');$('ghost').style.display='none';INV.drag=null;syncPiles();showWeapon();S.last=performance.now();
@@ -3700,10 +3705,10 @@ function fillGrid(g,list,rows){
 }
 function invRender(){
   if(!INV.open)return;
-  const L=$('paneL');
+  const L=$('paneL'),oldG=L.querySelector('.gw'),oldS=INV.box&&oldG?oldG.scrollTop:0;L.classList.remove('up','dn');
   if(INV.box){
     L.innerHTML=`<h4><span>${INV.src.name}</span><button class="ib" id="takeAll" style="height:22px;font-size:11px">Pegar tudo</button></h4><div class="gw"><div class="grid" id="gBox" data-g="box"></div></div>`;
-    fillGrid($('gBox'),INV.box.items,INV.box.rows);
+    fillGrid($('gBox'),INV.box.items,INV.box.rows);L.querySelector('.gw').scrollTop=oldS;
     $('takeAll').onclick=()=>{let left=0;for(const it of INV.box.items.slice()){if(addToBag(it)){removeFrom(INV.box.items,it)}else left++}sfx.pick();if(left)toast('Sem espaço para '+left+' item(ns).',true);INV.sel=null;invRender()};
   }else{
     L.innerHTML=`<h4><span>Equipamento</span><span>Prot. ${Math.round(armorRed()*100)}%</span></h4><div id="doll"><div class="col" id="slL"></div><canvas id="dollCv"></canvas><div class="col" id="slR"></div></div>`;
@@ -3722,7 +3727,7 @@ function invRender(){
   $('bagCap').textContent=`${used}/${COLS*bagRows()}`;
   $('invTitle').textContent=INV.box?'Saque':'Inventário';
   $('invInfo').textContent=`Abates ${P.kills} · ${DF().n}`;
-  renderDet();
+  renderDet();bagMore();
 }
 function findIt(id){
   for(const it of P.inv)if(it.id===id)return{it,where:'bag',list:P.inv};
@@ -3734,7 +3739,7 @@ function bar(lbl,v,max,txt){return `<div class="st">${lbl}<i><b style="width:${c
 function kv(k,v){return `<div class="kv">${k}<b>${v}</b></div>`}
 function renderDet(){
   const box=$('det'),s=INV.sel&&findIt(INV.sel.it.id);
-  if(!s){INV.sel=null;box.innerHTML=`<div class="empty">Toque em um item para ver os detalhes. Toque duas vezes para usar, equipar ou pegar. Arraste para mover entre a mochila${INV.box?', o saque':', os espaços do corpo'} e a grade.</div>`+kv('Proteção',Math.round(armorRed()*100)+'%')+kv('Espaço',`${COLS}×${bagRows()}`)+kv('Dia',Math.floor(S.hours/24)+1);return}
+  if(!s){INV.sel=null;box.innerHTML=`<div class="empty">Toque em um item para ver os detalhes. Toque duas vezes para usar, equipar ou pegar. Deslize para rolar a lista. Segure o item e arraste para mover entre a mochila${INV.box?', o saque':', os espaços do corpo'} e a grade.</div>`+kv('Proteção',Math.round(armorRed()*100)+'%')+kv('Espaço',`${COLS}×${bagRows()}`)+kv('Dia',Math.floor(S.hours/24)+1);return}
   const it=s.it,d=D[it.k],R=RAR[d.r];let h=`<div class="hd"><div class="ic" style="--rc:${R.bg}"><img alt="" src="${iconOf(it.k)}"></div><div><div class="tt">${d.n}</div><div class="rr" style="color:${R.c}">${R.n}</div></div></div><div class="ds">${d.d||''}</div>`;
   if(d.cat==='gun'){
     h+=bar('Dano',d.dmg*(d.pel||1),180,d.pel?d.dmg+'×'+d.pel:d.dmg)+bar('Cadência',60/d.cd,800,Math.round(60/d.cd)+'/min')+bar('Alcance',d.rng,130,d.rng+'m')+bar('Precisão',1-d.spread*6,1,Math.round((1-d.spread*6)*100))+bar('Ruído',d.noise,120,d.noise);
@@ -3748,7 +3753,7 @@ function renderDet(){
   }else if(d.cat==='ammo'){
     h+=bar('Quantidade',it.n,d.st,it.n+'/'+d.st)+kv('Serve em',Object.values(D).filter(g=>g.cal===it.k).map(g=>g.sn).join(', '));
   }else{
-    const fx=d.fx,nm={hp:'Vida',food:'Fome',water:'Sede',stam:'Fôlego'};for(const k in nm)if(fx[k])h+=bar(nm[k],fx[k],100,'+'+fx[k]);if(fx.bleed)h+=kv('Sangramento','Estanca');
+    const fx=d.fx||{},nm={hp:'Vida',food:'Fome',water:'Sede',stam:'Fôlego'};for(const k in nm)if(fx[k])h+=bar(nm[k],fx[k],100,'+'+fx[k]);if(fx.bleed)h+=kv('Sangramento','Estanca');if(!d.fx)h+=kv('Tamanho',d.w+'×'+d.h);
   }
   const acts=[];
   if(s.where==='bag'){if(d.fx)acts.push(['Usar','use','main']);if(d.cat==='throw')acts.push(['Selecionar','thrsel','main']);if(d.slot)acts.push(['Equipar','equip','main']);if(INV.box)acts.push(['Guardar','store']);if(d.w!==d.h)acts.push(['Girar','rot']);acts.push(['Largar','drop','red'])}
@@ -3783,21 +3788,41 @@ $('inv').addEventListener('pointerdown',e=>{
   if(!el){const g=e.target.closest('.grid');if(g&&INV.sel)INV.gridTap={g,x:e.clientX,y:e.clientY,id:e.pointerId};return}
   e.preventDefault();const s=findIt(+el.dataset.id);if(!s)return;
   const r=el.getBoundingClientRect();
-  INV.drag={id:e.pointerId,s,el,sx:e.clientX,sy:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,w:r.width,h:r.height,on:false};
+  INV.drag={id:e.pointerId,s,el,sx:e.clientX,sy:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,w:r.width,h:r.height,on:false,gw:el.closest('.gw'),t0:performance.now(),ly:e.clientY,vy:0};
+  const d=INV.drag;bagStop();
+  // no toque, se a grade não cabe na tela: deslizar rola; segurar um instante (ou puxar para o lado) pega o item
+  if(d.gw&&e.pointerType!=='mouse'&&d.gw.scrollHeight>d.gw.clientHeight+2){d.wait=true;d.tm=setTimeout(()=>{if(INV.drag===d&&!d.scr&&!d.on){d.wait=false;el.classList.add('lift')}},HOLDMS)}
   try{$('inv').setPointerCapture(e.pointerId)}catch(x){}
 });
 $('inv').addEventListener('pointermove',e=>{
   const d=INV.drag;if(!d||e.pointerId!==d.id)return;
+  d.x=e.clientX;d.y=e.clientY;
+  if(d.scr){const n=performance.now(),dy=e.clientY-d.ly;d.gw.scrollTop-=dy;d.vy=d.vy*.6+dy/Math.max(4,n-d.lt)*.4;d.ly=e.clientY;d.lt=n;return}
   if(!d.on&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>7){
+    clearTimeout(d.tm);
+    if(d.wait&&Math.abs(e.clientY-d.sy)>=Math.abs(e.clientX-d.sx)){d.scr=true;d.gw.scrollTop-=e.clientY-d.ly;d.ly=e.clientY;d.lt=performance.now();return}
+    d.el.classList.remove('lift');edgeScroll(d);
     d.on=true;const gh=$('ghost');gh.innerHTML='';const c=d.el.cloneNode(true);c.style.cssText+=';position:absolute;left:0;top:0;inset:auto;width:'+d.w+'px;height:'+d.h+'px';gh.appendChild(c);gh.style.width=d.w+'px';gh.style.height=d.h+'px';gh.style.display='block';d.el.classList.add('ghost');
   }
   if(d.on){$('ghost').style.left=(e.clientX-d.ox)+'px';$('ghost').style.top=(e.clientY-d.oy)+'px';
     for(const sl of document.querySelectorAll('.slot'))sl.classList.toggle('drop',canSlot(d.s.it,sl.dataset.slot))}
 });
+const HOLDMS=190;let bagRaf=0;
+const bagStop=()=>{cancelAnimationFrame(bagRaf);bagRaf=0};
+// solta o dedo e a lista desliza até parar
+function bagFling(gw,v){let t=performance.now();const f=n=>{const dt=Math.min(40,n-t);t=n;gw.scrollTop-=v*dt;v*=Math.pow(.995,dt);if(Math.abs(v)>.03)bagRaf=requestAnimationFrame(f)};bagRaf=requestAnimationFrame(f)}
+// arrastando um item perto da borda de cima ou de baixo, a grade rola sozinha
+function edgeScroll(d){const f=()=>{if(INV.drag!==d)return;
+  for(const gw of document.querySelectorAll('#inv .gw')){const r=gw.getBoundingClientRect();if(d.x<r.left||d.x>r.right)continue;const z=34,a=r.top+z-d.y,b=d.y-(r.bottom-z);if(a>0)gw.scrollTop-=Math.min(9,2+a*.2);else if(b>0)gw.scrollTop+=Math.min(9,2+b*.2)}
+  requestAnimationFrame(f)};requestAnimationFrame(f)}
+// setas avisando que há mais itens acima ou abaixo
+function bagMore(){for(const gw of document.querySelectorAll('#inv .gw')){const p=gw.parentElement,m=gw.scrollHeight-gw.clientHeight;p.classList.toggle('up',gw.scrollTop>6);p.classList.toggle('dn',gw.scrollTop<m-6)}}
+$('inv').addEventListener('scroll',bagMore,true);
 function endDrag(e){
   const d=INV.drag;
   if(INV.gridTap&&e.pointerId===INV.gridTap.id){const t=INV.gridTap;INV.gridTap=null;if(e.type==='pointerup'&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<8)dropAt(findIt(INV.sel.it.id),t.g,e.clientX-cellPx()/2,e.clientY-cellPx()/2,true)}
-  if(!d||e.pointerId!==d.id)return;INV.drag=null;$('ghost').style.display='none';
+  if(!d||e.pointerId!==d.id)return;INV.drag=null;$('ghost').style.display='none';clearTimeout(d.tm);d.el.classList.remove('lift');
+  if(d.scr){if(e.type==='pointerup'&&performance.now()-d.lt<70&&Math.abs(d.vy)>.08)bagFling(d.gw,clamp(d.vy,-2.5,2.5));return}
   for(const sl of document.querySelectorAll('.slot'))sl.classList.remove('drop');
   if(!d.on){ // toque
     if(e.type!=='pointerup')return;
@@ -4004,7 +4029,7 @@ function openMap(){
   $('mapScreen').classList.add('on');sizeMap();MP.cx=P.x;MP.cz=P.z;MP.k=Math.max(1.3,mapFit());mapClamp();drawMap();
 }
 // dentro do app Android: sem botão de tela cheia e com o botão Voltar do celular
-const VER='8.9.1',APP=/DiasMortosApp/.test(navigator.userAgent);
+const VER='8.9.2',APP=/DiasMortosApp/.test(navigator.userAgent);
 $('ver').textContent='v'+VER;if(APP)$('bFull').style.display='none';
 window.appBack=()=>{ // devolve true quando o jogo tratou o Voltar; false = o app pergunta se quer sair
   if($('audio').classList.contains('on')){closeAudio();return true}
