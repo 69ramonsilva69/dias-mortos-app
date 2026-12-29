@@ -21,7 +21,7 @@
   --water:#4f9bc4;
   --font-ui:'Barlow Condensed','Arial Narrow',sans-serif;
   --font-title:'Special Elite','Courier New',monospace;
-  --cell:34px;
+  --cell:34px;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -95,7 +95,7 @@ button{font-family:var(--font-ui)}
 #scope i{position:absolute;background:rgba(0,0,0,.85)}#scope .h{left:calc(50% - 42vmin);width:84vmin;top:50%;height:1px}#scope .v{top:8vmin;bottom:8vmin;left:50%;width:1px}
 #scope .d{left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#d22}
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(0,0,0,.6)}
-#toasts{position:absolute;left:calc(170px*var(--u,1));bottom:56px;display:grid;gap:4px;max-width:36%}
+#toasts{position:absolute;left:calc(170px*var(--u,1) + var(--sl)*.5);bottom:56px;display:grid;gap:4px;max-width:36%}
 #toasts div{background:var(--panel);border-left:3px solid var(--amber);padding:4px 10px;font-size:16px;font-weight:600;border-radius:0 5px 5px 0;animation:tin .25s,tout .5s 2.6s forwards}
 #toasts div.bad{border-color:var(--blood)}
 @keyframes tin{from{transform:translateX(-12px);opacity:0}}
@@ -149,7 +149,7 @@ button{font-family:var(--font-ui)}
 .seg button.on{border-color:var(--amber);color:var(--amber)}
 
 /* ---- inventário (estilo grade) ---- */
-#inv{position:fixed;inset:0;z-index:6;background:#0b0d0c;display:none;grid-template-rows:34px minmax(0,1fr);gap:6px;padding:4px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left))}
+#inv{position:fixed;inset:0;z-index:6;background:#0b0d0c;display:none;grid-template-rows:34px minmax(0,1fr);gap:6px;padding:4px max(8px,var(--sr)) 6px max(8px,var(--sl))}
 #inv.on{display:grid}
 #inv.hurt{box-shadow:inset 0 0 0 4px var(--blood)}
 #invHead{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:18px}
@@ -178,7 +178,11 @@ button{font-family:var(--font-ui)}
 .it.sel{outline:2px solid var(--amber);outline-offset:-2px;z-index:2}
 .it.ghost{opacity:.25}
 #ghost{position:fixed;z-index:60;pointer-events:none;opacity:.85;display:none}
-#ver{position:absolute;right:12px;top:8px;font-size:12px;font-weight:600;color:var(--dim)}
+#ver{position:absolute;right:calc(12px + var(--sr));top:8px;font-size:12px;font-weight:600;color:var(--dim)}
+#title .card:has(.recs:not(:empty)){gap:5px}#dead h2{line-height:1.35}.card p.recs{font-size:14px;color:var(--ink)}.card p.recs:empty{display:none}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sum div{background:rgba(11,14,11,.72);border:1px solid rgba(220,217,199,.18);border-radius:5px;padding:6px 4px;min-height:62px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.sum b{font-size:22px;line-height:1.1;color:var(--ink)}.sum span{font-size:12.5px;color:var(--dim);line-height:1.15}.sum em{font-style:normal;font-size:11.5px;color:var(--dim)}.sum em.new{color:var(--amber);font-weight:700}
 .card p.cred{font-size:9.5px;line-height:1.25;opacity:.7;margin:5px 0 0;max-width:none}.cred a{color:inherit}
 #doll{display:grid;grid-template-columns:auto 1fr auto;gap:4px;padding:5px;flex:1;min-height:0;align-items:center}
 #doll .col{display:grid;gap:4px;align-content:center}
@@ -209,11 +213,11 @@ button{font-family:var(--font-ui)}
 #mapScreen{padding:0;background:#0d0f0e}
 #bigmap{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #mapScreen .mb{position:absolute;height:40px;padding:0 16px;font-size:16px;z-index:2;border-radius:999px;background:var(--panel);color:var(--ink);border:1.5px solid rgba(220,217,199,.4);font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-#mapClose{top:10px;right:max(12px,env(safe-area-inset-right))}
-#mapIn{top:60px;right:max(12px,env(safe-area-inset-right));width:46px;padding:0!important;font-size:24px!important}
-#mapOut{top:108px;right:max(12px,env(safe-area-inset-right));width:46px;padding:0!important;font-size:24px!important}
-#mapCenter{bottom:12px;right:max(12px,env(safe-area-inset-right))}
-#mapFit{bottom:60px;right:max(12px,env(safe-area-inset-right))}
+#mapClose{top:10px;right:max(12px,var(--sr))}
+#mapIn{top:60px;right:max(12px,var(--sr));width:46px;padding:0!important;font-size:24px!important}
+#mapOut{top:108px;right:max(12px,var(--sr));width:46px;padding:0!important;font-size:24px!important}
+#mapCenter{bottom:12px;right:max(12px,var(--sr))}
+#mapFit{bottom:60px;right:max(12px,var(--sr))}
 
 #rotate{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;align-items:center;justify-content:center;text-align:center;font-family:var(--font-title);font-size:22px;padding:30px}
 #loading{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;align-items:center;justify-content:center;font-family:var(--font-title);font-size:22px;color:var(--dim)}
@@ -273,6 +277,7 @@ button{font-family:var(--font-ui)}
     <h1>DIAS MORTOS</h1>
     <p>A cidade caiu. Cada noite é pior que a anterior.</p>
     <p class="mode"><b>MODO SURVIVAL</b> · sobreviva até o resgate de helicóptero no Dia 10</p>
+    <p class="recs" id="recs"></p>
     <div class="tips">
       <div><b>Andar e olhar</b>Analógico para andar. Arraste em qualquer outro lugar para mirar, até segurando o Atacar.</div>
       <div><b>Saquear</b>Reviste casas, carros e corpos. Armas raras estão na delegacia e na base militar.</div>
@@ -356,6 +361,7 @@ button{font-family:var(--font-ui)}
   <div class="card">
     <h2>RESGATADO!</h2>
     <p id="winInfo"></p>
+    <div class="sum" id="winSum"></div>
     <div class="row"><button class="big main" id="bWinGo">Continuar sobrevivendo</button><button class="big" id="bWinMenu">Menu</button></div>
   </div>
 </div>
@@ -364,6 +370,7 @@ button{font-family:var(--font-ui)}
   <div class="card">
     <h2>VOCÊ MORREU</h2>
     <p id="deadInfo"></p>
+    <div class="sum" id="deadSum"></div>
     <div class="row"><button class="big main" id="bRetry">Recomeçar</button></div>
   </div>
 </div>
@@ -2292,12 +2299,12 @@ function initZombies(){
   }
 }
 // slv: andar de onde veio o barulho (só do terraço: parte dos zumbis sobe atrás)
-function noiseAt(x,z,r,slv){
+function noiseAt(x,z,r,slv,soft){ // soft: só alerta quem está parado (porta aberta por zumbi não distrai quem já investiga algo)
   r*=(1+.4*DAYF())*wxNoise();const r2=r*r,st=9+8*DAYF();
   for(const q of zombies){
     if(q.state==='dead')continue;
     const dx=q.x-x,dz=q.z-z;
-    if(dx*dx+dz*dz<r2&&q.state!=='chase'){q.state='search';q.tx=x;q.tz=z;q.searchT=st;if(slv&&!q.slv)q.slvT=160;q.slv=slv&&(q.slv||Math.random()<.5)?slv:0}
+    if(dx*dx+dz*dz<r2&&q.state!=='chase'&&!(soft&&q.state==='search')){q.state='search';q.tx=x;q.tz=z;q.searchT=st;if(slv&&!q.slv)q.slvT=160;q.slv=slv&&(q.slv||Math.random()<.5)?slv:0}
   }
 }
 function targetNear(){
@@ -2339,7 +2346,7 @@ function playerFall(ty,dt){
         if(v>7.5&&A.ctx){tone(62,.2,'sine',.35,-22);noise(.16,.3,420)}
         noiseAt(P.x,P.z,v>7.5?10:5);
         // dano de queda: só acima de 2,5 m do ponto mais alto; descer a escada correndo não conta
-        const drop=P.top-ty;P.top=null;if(drop>2.5&&!P.noFall&&P.alive){hurtPlayer((6+(drop-2.5)*6)/(1-armorRed()),0);if(P.alive)toast('Queda de '+drop.toFixed(1).replace('.',',')+' m: você se machucou',true)}
+        const drop=P.top-ty;P.top=null;if(drop>2.5&&!P.noFall&&P.alive){hurtPlayer((6+(drop-2.5)*6)/(1-armorRed()),0,'Queda');if(P.alive)toast('Queda de '+drop.toFixed(1).replace('.',',')+' m: você se machucou',true)}
         P.noFall=false}
     }
     P.y=ty;P.jy=feet-ty;
@@ -2375,13 +2382,50 @@ function navTo(f,x,z){ // próximo ponto do caminho: o mais adiante que dá para
   let g=n;for(let k=0;k<6&&D[n]>0;k++){const u=n%w,v=n/w|0;let b=n;if(u>0&&D[n-1]<D[b])b=n-1;if(u<w-1&&D[n+1]<D[b])b=n+1;if(v>0&&D[n-w]<D[b])b=n-w;if(v<h-1&&D[n+w]<D[b])b=n+w;n=b;
     if(k<1||navLine(f.g,x,z,f.x0+(n%w+.5)*NC,f.z0+((n/w|0)+.5)*NC,0))g=n;else break}
   _nv.x=f.x0+(g%w+.5)*NC;_nv.z=f.z0+((g/w|0)+.5)*NC;return _nv}
+// ---- rotas no térreo da cidade inteira (casas, lojas, hospital, delegacia, cercas, carros) ----
+// CG: 0 = ainda não medido, 1 = ocupado, 2 = livre. Medido aos poucos, em ladrilhos, em volta de quem precisa.
+const CW=Math.ceil(WS/NC),CG=new Uint8Array(CW*CW),CTL=20,CTN=Math.ceil(CW/CTL),CTD=new Uint8Array(CTN*CTN),CR=120,CFW=CR*2+1,_cq=[];
+function cityTile(t){const ti=t%CTN,tj=t/CTN|0,i0=ti*CTL,j0=tj*CTL,i1=Math.min(CW,i0+CTL),j1=Math.min(CW,j0+CTL),p={x:0,z:0},xa=i0*NC-1,xb=i1*NC+1,za=j0*NC-1,zb=j1*NC+1;
+  const ds=doors.filter(d=>d.c&&d.cx>xa-1&&d.cx<xb+1&&d.cz>za-1&&d.cz<zb+1),of=ds.map(d=>d.c.off);ds.forEach(d=>d.c.off=true); // porta conta como livre: o zumbi abre
+  for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){const x=p.x=(i+.5)*NC,z=p.z=(j+.5)*NC;CG[j*CW+i]=x<1||z<1||x>WS-1||z>WS-1||rampAt(x,z,0)||collide(p,.36,0,0)?1:2}
+  ds.forEach((d,i)=>d.c.off=of[i]);CTD[t]=1}
+function cityWant(x,z){ // agenda os ladrilhos da janela em volta do ponto; true quando já estão todos medidos
+  const a=(x/NC|0)-CR,b=(z/NC|0)-CR,c=v=>clamp(v/CTL|0,0,CTN-1);let ok=true;
+  for(let j=c(b);j<=c(b+CFW-1);j++)for(let i=c(a);i<=c(a+CFW-1);i++){const t=j*CTN+i;if(CTD[t]===1)continue;ok=false;if(!CTD[t]){CTD[t]=2;_cq.push(t)}}
+  return ok}
+function cityTick(ms){if(!_cq.length)return;const t0=performance.now();do cityTile(_cq.shift());while(_cq.length&&performance.now()-t0<ms)}
+function cityLine(ax,az,bx,bz){const l=Math.hypot(bx-ax,bz-az),n=Math.ceil(l/.25);for(let k=1;k<n;k++){const d=l*k/n;if(d<.45||l-d<.45)continue;if(CG[((az+(bz-az)*k/n)/NC|0)*CW+((ax+(bx-ax)*k/n)/NC|0)]!==2)return false}return true}
+function cityBuild(f,x,z){ // distância andando até (x,z), numa janela de 96 m
+  const ci=(x/NC|0)-CR,cj=(z/NC|0)-CR,w=CFW,h=CFW,g=f.g,ok=g.ok,D=f.D;
+  for(let j=0;j<h;j++){const y=cj+j,o=j*w;if(y<0||y>=CW){ok.fill(0,o,o+w);continue}for(let i=0;i<w;i++){const u=ci+i;ok[o+i]=u>=0&&u<CW&&CG[y*CW+u]===2?1:0}}
+  f.x0=g.x0=ci*NC;f.z0=g.z0=cj*NC;f.t=S.clock;D.fill(65535);const s=navNear(g,x,z,5);f.ok=s>=0;if(s<0)return f;
+  const q=_cqv;let a=0,b=0;D[s]=0;q[b++]=s;
+  while(a<b){const n=q[a++],i=n%w,v=D[n]+1;if(i>0&&ok[n-1]&&D[n-1]>v){D[n-1]=v;q[b++]=n-1}if(i<w-1&&ok[n+1]&&D[n+1]>v){D[n+1]=v;q[b++]=n+1}if(n>=w&&ok[n-w]&&D[n-w]>v){D[n-w]=v;q[b++]=n-w}if(n<w*(h-1)&&ok[n+w]&&D[n+w]>v){D[n+w]=v;q[b++]=n+w}}
+  return f}
+const _cqv=new Int32Array(CFW*CFW),newCF=()=>({g:{x0:0,z0:0,w:CFW,h:CFW,ok:new Uint8Array(CFW*CFW)},x0:0,z0:0,w:CFW,h:CFW,D:new Uint16Array(CFW*CFW),t:-9,k:-1,use:-9,ok:false});
+const CFP=newCF(),CFS=[];let _cfT=-9; // um campo para o jogador e até 8 para outros destinos (barulho, último lugar visto, escadas)
+function cityField(x,z,isP){
+  const now=S.clock;let k;
+  if(isP){k=(z/NC|0)*CW+(x/NC|0);if(CFP.k===k&&CFP.t<=now||(now-CFP.t<.3&&now>=CFP.t))return CFP;if(!cityWant(x,z))return null;CFP.k=k;return cityBuild(CFP,x,z)}
+  k=(z/NC/3|0)*CW+(x/NC/3|0);let f=CFS.find(q=>q.k===k);if(f&&f.t<=now){f.use=now;return f}
+  if(now-_cfT<.12&&now>=_cfT)return null;if(!cityWant(x,z))return null;
+  if(CFS.length<8)CFS.push(f=newCF());else{f=CFS.reduce((a,b)=>a.use<b.use?a:b);if(now-f.use<.8&&now>=f.use)return null}
+  _cfT=now;f.k=k;f.use=now;return cityBuild(f,x,z)}
+// caminho no térreo; false = pode ir reto (ou não há caminho). O resultado vale por um instante para não recalcular a cada quadro
+function cityRoute(z,tx,tz,isP){
+  if(z.cT>S.clock&&z.cT<S.clock+.3){if(!z.cR)return false;if(Math.hypot(z.cx-z.x,z.cz-z.z)>.3){_rt.x=z.cx;_rt.z=z.cz;return true}}
+  z.cT=S.clock+.12+(z.id%5)*.015;z.cR=false;
+  if(Math.abs(tx-z.x)>CR*NC-1||Math.abs(tz-z.z)>CR*NC-1)return false;
+  if(cityLine(z.x,z.z,tx,tz))return false;
+  const f=cityField(tx,tz,isP);if(!f||!f.ok||z.x<f.x0||z.z<f.z0||z.x>=f.x0+CFW*NC||z.z>=f.z0+CFW*NC)return false;
+  const n=navTo(f,z.x,z.z);if(!n||Math.hypot(n.x-z.x,n.z-z.z)<.05)return false;z.cR=true;z.cx=_rt.x=n.x;z.cz=_rt.z=n.z;return true}
 const rampEnd=(s,high,o)=>(s.dir>0)===high?s.b+o:s.a-o;
 // destino do zumbi que precisa trocar de andar ou sair do prédio; devolve false quando o caminho é direto
 function route(z,tx,tz,tlv){
   const s=rampAt(z.x,z.z,z.lv);
   if(s){const mine=tx>=s.a&&tx<=s.b&&tz>=s.z0&&tz<=s.z1&&(tlv===s.L||tlv===s.L+1);if(mine)return false;
     if(!(tlv<=s.L&&z.lv===s.L&&Math.abs(z.x-rampEnd(s,false,0))<.75)){_rt.x=rampEnd(s,tlv>s.L,1);_rt.z=s.mz;return true}} // já na rampa: vai até o fim dela
-  if(z.lv===tlv){const b=bldAt(z.x,z.z,tlv);if(b<0)return false;const B=buildings[b];let f;
+  if(z.lv===tlv){const b=bldAt(z.x,z.z,tlv);if(b<0)return tlv===0&&cityRoute(z,tx,tz,tx===P.x&&tz===P.z);const B=buildings[b];let f;
     if(tx>B.x0&&tx<B.x1&&tz>B.z0&&tz<B.z1){ // mesmo andar: contorna o buraco da escada e as paredes quando a linha reta não serve
       const g=navOk(b,tlv);if(!g||navLine(g,z.x,z.z,tx,tz,.45))return false;f=navField(b,tlv,'p',tx,tz)}
     else if(tlv>0)return false;else f=navField(b,0,'o');
@@ -2390,12 +2434,13 @@ function route(z,tx,tz,tlv){
   const hx=rampEnd(r,!up,.6);let b=bldAt(z.x,z.z,z.lv);
   if(b<0&&z.lv===0){b=bldAt(r.a+1,r.mz,0);const q=buildings[b];if(!q||z.x<q.x0-1.5||z.x>q.x1+1.5||z.z<q.z0-1.5||z.z>q.z1+1.5)b=-1} // encostou no prédio por fora: contorna até a porta
   const B=buildings[b];
+  if(b<0&&z.lv===0&&up&&cityRoute(z,hx,r.mz,false))return true; // longe do prédio: vai pela rua até a porta
   if(Math.abs(z.z-r.mz)<.4&&Math.abs(z.x-hx)<.95){_rt.x=rampEnd(r,up,1);_rt.z=r.mz;return true} // na boca da rampa: entra
   if(B&&r.a>=B.x0&&r.b<=B.x1&&r.mz>B.z0&&r.mz<B.z1){const n=navTo(navField(b,z.lv,up?'u':'d'),z.x,z.z);if(n&&Math.hypot(z.x-hx,z.z-r.mz)>.7){_rt.x=n.x;_rt.z=n.z;return true}}
   _rt.x=hx;_rt.z=r.mz;return true}
 const _rt={x:0,z:0};
 function rampFor(x,z,L,up){let b=null,bd=110;for(const s of stairs){if(s.L!==L)continue;const mx=(s.a+s.b)/2,d=Math.hypot(mx-x,s.mz-z);if(d>(up?20:70))continue;if(up){if(d<bd){bd=d;b=s}continue}const d2=d+Math.hypot(mx-P.x,s.mz-P.z);if(d2<bd){bd=d2;b=s}}return b}
-function toggleDoor(d,fromZ){d.open=!d.open;if(fromZ){const s=spat(d.cx,d.cz,0,30);if(s){tone(140,.25,'sawtooth',.12*s.v+.02,40,s.pan,Math.min(300,s.lp));noise(.2,.12*s.v+.02,Math.min(500,s.lp),s.pan)}}else sfx.door(0);noiseAt(d.cx,d.cz,fromZ?7:5)}
+function toggleDoor(d,fromZ){d.open=!d.open;if(fromZ){const s=spat(d.cx,d.cz,0,30);if(s){tone(140,.25,'sawtooth',.12*s.v+.02,40,s.pan,Math.min(300,s.lp));noise(.2,.12*s.v+.02,Math.min(500,s.lp),s.pan)}}else sfx.door(0);noiseAt(d.cx,d.cz,fromZ?7:5,0,fromZ)}
 const _t={x:0,z:0};
 // ataques do modelo detalhado: momento do golpe e fim (s, na velocidade original), dano e chance de sangramento
 const ZATK={atk1:{hit:1.07,end:1.9,dmg:1,bleed:.28},atk2:{hit:1.45,end:2.6,dmg:1.15,bleed:.3},bite:{hit:1.35,end:3.3,dmg:1.35,bleed:.7}},ZAR=1.25;
@@ -2424,13 +2469,15 @@ function updateZ(z,dt){
   let sp=0,gx=z.x,gz=z.z,rt=0;
   if(z.state==='chase'){
     sp=z.sp;
-    if(route(z,P.x,P.z,P.lv)){gx=_rt.x;gz=_rt.z;rt=1}
+    const vis=!sameLv||z.lv>0||z.seen||z.lostT<.8||bldAt(z.x,z.z,0)>=0; // perdeu de vista: vai até o último lugar em que viu
+    if(route(z,vis?P.x:z.tx,vis?P.z:z.tz,vis?P.lv:0)){gx=_rt.x;gz=_rt.z;rt=1}
     else if(!sameLv){gx=P.x;gz=P.z
     }else if(z.seen||z.lostT<.8){gx=P.x;gz=P.z}else{gx=z.tx;gz=z.tz}
   }else if(z.state==='search'){
     sp=z.sp*.7;gx=z.tx;gz=z.tz;
     if(z.slv>0&&z.slvT>0){z.slvT-=dt;sp=z.sp;if(route(z,gx,gz,z.slv)){gx=_rt.x;gz=_rt.z;rt=1;z.searchT=Math.max(z.searchT,4)}} // sobe até o terraço
     else if(z.lv>0||rampAt(z.x,z.z,z.lv)){const bi=bldAt(z.x,z.z,z.lv),B=buildings[bi];if((!B||gx<B.x0||gx>B.x1||gz<B.z0||gz>B.z1)&&route(z,gx,gz,0)){gx=_rt.x;gz=_rt.z;rt=1;z.searchT+=dt*.6}} // barulho na rua: quem está em cima desce
+    else if(Math.hypot(gx-z.x,gz-z.z)>1.5&&route(z,gx,gz,0)){gx=_rt.x;gz=_rt.z;rt=1} // no térreo: chega ao barulho pela porta
     if(!rt&&Math.hypot(gx-z.x,gz-z.z)<1.5){sp=0;z.searchT-=dt*2}
     z.searchT-=dt;if(z.searchT<=0){z.state='idle';z.slv=0}
   }else{
@@ -2463,8 +2510,8 @@ function updateZ(z,dt){
       if(Math.random()<.6)zsfx.snarl(z)}
   }
 }
-function hurtPlayer(n,bleedP){
-  if(!P.alive)return;
+function hurtPlayer(n,bleedP,why){
+  if(!P.alive)return;S.why=why||'Zumbi';S.st.dmg+=n*(1-armorRed());
   P.hp-=n*(1-armorRed());P.shake=.35;P.hurtCd=.3;
   $('flash').classList.add('on');setTimeout(()=>$('flash').classList.remove('on'),60);
   if(INV.open){$('inv').classList.add('hurt');setTimeout(()=>$('inv').classList.remove('hurt'),250)}
@@ -2474,10 +2521,11 @@ function hurtPlayer(n,bleedP){
   if(!P.bleed&&Math.random()<bleedP){P.bleed=true;toast('Você está sangrando!',true)}
   if(P.hp<=0)die();
 }
-let _dmgSrc='gun',_dmgQ=0,_kbFrom=null; // origem do dano (missões), dano silencioso (fogo), empurrão a partir de um ponto (explosão)
+let _shHit=1,_dmgSrc='gun',_dmgQ=0,_kbFrom=null; // origem do dano (missões), dano silencioso (fogo), empurrão a partir de um ponto (explosão)
 function damageZ(z,n,head,leg,at){
   if(z.state==='dead')return;
   const T=ZT[z.type];if(T.armor&&!head)n*=1-T.armor;
+  if(_dmgSrc==='gun'&&!_shHit){_shHit=1;S.st.hit++}
   z.hp-=n;if(_dmgQ){z.burnHit=1}else{z.stagger=.45;z.kb=1}z.hh=!!head;z.wind=0;z.rec=0;z.ak=null;z.scr=0;
   if(leg&&!z.crawl){z.legD+=n;if(z.legD>z.max*.3&&z.hp>0){if(z.type!=='brute'&&(z.limp||Math.random()<.45)){z.crawl=true;z.cb=0}else z.limp=1}}
   if(z.state!=='chase'){z.state='chase';z.lostT=0}
@@ -2485,7 +2533,7 @@ function damageZ(z,n,head,leg,at){
   if(_dmgQ){}else if(at)burstAt(at.x,at.y,at.z,head?26:14,.34,.015,.01,3,z.y);else burstAt(z.x,z.y+(z.crawl?.3:head?1.58:leg?.6:1.15),z.z,head?22:14,.34,.015,.01,3,z.y);
   if(!_dmgQ)sfx.hit(0);
   const F=_kbFrom||P,dx=z.x-F.x,dz=z.z-F.z,l=Math.hypot(dx,dz)||1,k=_dmgQ?0:_kbFrom?_kbFrom.k*(z.type==='brute'?.35:1):(z.type==='brute'?.25:.7)*(z.knock?3:1);z.knock=0;if(k)pushZ(z,dx/l*k,dz/l*k);
-  if(z.hp<=0){z.state='dead';z.deadT=0;z.fall=0;P.kills++;z.dv=z.crawl?4:head?(Math.random()<.55?0:2):k>1?0:[0,1,1,2,3][Math.random()*5|0];z.side=Math.random()<.5?-1:1;z.dk=useZM(z)&&!z.crawl?(k>1?'die2':Math.random()<.5?'die1':'die2'):null;zsfx.die(z);z.loot=rollZombieLoot(z);missionKill(z,head)}
+  if(z.hp<=0){z.state='dead';z.deadT=0;z.fall=0;P.kills++;if(head)S.st.head++;z.dv=z.crawl?4:head?(Math.random()<.55?0:2):k>1?0:[0,1,1,2,3][Math.random()*5|0];z.side=Math.random()<.5?-1:1;z.dk=useZM(z)&&!z.crawl?(k>1?'die2':Math.random()<.5?'die1':'die2'):null;zsfx.die(z);z.loot=rollZombieLoot(z);missionKill(z,head)}
 }
 function rollZombieLoot(z){
   const kind=ZT[z.type].loot,out=[];
@@ -2702,7 +2750,7 @@ function startSearch(c,dur,kind){P.searching={c,t:0,dur,kind};$('prog').querySel
 function cancelSearch(){P.searching=null;$('prog').classList.remove('on')}
 function finishSearch(){
   const s=P.searching;cancelSearch();
-  if(s.kind==='c'){const c=s.c;S.searched[c.id]=S.clock;setGlint(c,false);if(!S.box[c.id])S.box[c.id]=rollContainer(c);openInv({box:S.box[c.id],name:CK[c.kind].n,x:c.cx,z:c.cz,lv:c.lv})}
+  if(s.kind==='c'){const c=s.c;if(S.searched[c.id]===undefined)S.st.box++;S.searched[c.id]=S.clock;setGlint(c,false);if(!S.box[c.id])S.box[c.id]=rollContainer(c);openInv({box:S.box[c.id],name:CK[c.kind].n,x:c.cx,z:c.cz,lv:c.lv})}
   else if(s.kind==='z'){const z=s.c.z0;z.searched=true;openInv({box:z.loot,name:'Corpo de zumbi',x:z.x,z:z.z,lv:z.lv})}
 }
 function doInteract(){
@@ -2865,7 +2913,7 @@ function fireOne(){
   muzzle.intensity=3.2;muzzle.position.set(P.x-Math.sin(P.yaw)*.8,P.y+1.5,P.z-Math.cos(P.yaw)*.8);setTimeout(()=>muzzle.intensity=0,55);
   const n=d.pel||1,spr=(d.zoom&&scopeZ()?d.sspread:d.spread)*(P.crouch?.6:1)*(input.lx||input.ly?1.3:1)+(P.bloom||0);
   // a bala sai para onde a tela mostra (mira + tranco visual ainda ativo), ANTES do recuo deste tiro
-  const kick=P.pitchKick||0;_dmgSrc='gun';
+  const kick=P.pitchKick||0;_dmgSrc='gun';_shHit=0;S.st.shot++;
   for(let i=0;i<n;i++)shootRay((Math.random()+Math.random()-1)*spr,d.dmg,d.rng,d.pierce,kick+(Math.random()+Math.random()-1)*.7*spr,d); // concentra no centro
   // recuo: a mira sobe (e desvia um pouco para o lado); parte volta sozinha logo depois
   const rk=P.crouch?.65:1,rv=(d.rv||0)*rk*(.85+Math.random()*.3);
@@ -2897,11 +2945,23 @@ function attack(){
   setTimeout(()=>{_dmgSrc='melee';for(const h of hits){if(d.knock)h[1].knock=1;damageZ(h[1],d.dmg*mult,false)}},120);
   return true;
 }
+// ---- resumo da partida e recordes (por dificuldade) ----
+const newSt=()=>({head:0,shot:0,hit:0,cash:0,box:0,dmg:0,msn:0}),RKEY='diasmortos_rec';
+function recs(){try{return JSON.parse(localStorage.getItem(RKEY)||'{}')||{}}catch(e){return {}}}
+function summary(){
+  const s=S.st,all=recs(),old=all[S.diff],r=Object.assign({day:0,kills:0,head:0,cash:0},old),day=dayN()+1,h=Math.max(0,S.hours-8),cur={day,kills:P.kills,head:s.head,cash:s.cash};
+  const tag=k=>cur[k]>0&&cur[k]>r[k]?(old?'<em class="new">Recorde!</em>':''):r[k]>0?`<em>recorde ${r[k]}</em>`:'';
+  const c=(n,v,e)=>`<div><b>${v}</b><span>${n}</span>${e||''}</div>`;
+  const o=c('Dias',day,tag('day'))+c('Abates',P.kills,tag('kills'))+c('Na cabeça',s.head,tag('head'))+c('Dinheiro ganho','$ '+s.cash,tag('cash'))
+    +c('Tempo sobrevivido',(h/24|0)+'d '+(h%24|0)+'h')+c('Precisão',s.shot?Math.round(s.hit/s.shot*100)+'%':'—')+c('Lugares revistados',s.box)+c('Missões',s.msn);
+  for(const k in cur)r[k]=Math.max(r[k],cur[k]);all[S.diff]=r;try{localStorage.setItem(RKEY,JSON.stringify(all))}catch(e){}
+  return o}
+function recLine(){const a=recs(),o=[];for(const k of ['facil','normal','dificil'])if(a[k])o.push(`${DIFF[k].n}: dia ${a[k].day}, ${a[k].kills} abate${a[k].kills===1?'':'s'}`);return o.length?'Recordes · '+o.join(' · '):''}
 function die(){
   P.alive=false;S.state='dead';closeShop();sfx.die();cancelSearch();closeInv();
   try{localStorage.removeItem(KEY)}catch(e){}
   const d=Math.floor(S.hours/24)+1;
-  $('deadInfo').textContent=`Você durou ${d} dia${d>1?'s':''} no Modo Survival (${DF().n.toLowerCase()}) e abateu ${P.kills} zumbi${P.kills===1?'':'s'}.`;
+  $('deadInfo').textContent=`Causa: ${(S.why||'Zumbi').toLowerCase()} · Modo Survival, ${DF().n.toLowerCase()}`;$('deadSum').innerHTML=summary();
   $('hud').hidden=true;deathStart();
 }
 
@@ -2973,7 +3033,7 @@ function shopTap(i){
   sfx.click();shopRender();
 }
 function shopDo(){
-  if(SHOP.tab==='sell'){const it=SHOP.sel[0];if(!it||D[it.k].cat==='quest')return;const i=P.inv.indexOf(it);if(i<0)return;P.cash=(P.cash|0)+sellPrice(it);P.inv.splice(i,1);SHOP.sel=[];sfx.pick()}
+  if(SHOP.tab==='sell'){const it=SHOP.sel[0];if(!it||D[it.k].cat==='quest')return;const i=P.inv.indexOf(it);if(i<0)return;P.cash=(P.cash|0)+sellPrice(it);S.st.cash+=sellPrice(it);P.inv.splice(i,1);SHOP.sel=[];sfx.pick()}
   else if(SHOP.tab==='buy'){const e=SHOP.sel[0];if(!e||e.q<=0||P.cash<e.p)return;const it=e.n?mkItem(e.k,{n:e.n}):D[e.k].cat==='gun'?mkItem(e.k,{a:D[e.k].mag}):mkItem(e.k);
     if(!addToBag(it)){toast('Mochila cheia.',true);return}P.cash-=e.p;e.q--;sfx.pick();toast('Comprou '+D[e.k].n)}
   else{if(SHOP.sel.length<3)return;const s0=SHOP.sel[0],tr=upTargets(tGroup(s0.k),D[s0.k].r);if(!tr.length)return;
@@ -3171,7 +3231,7 @@ function objText(){
 }
 function win(){
   S.state='win';closeShop();cancelSearch();closeInv();S.won=1;
-  const d=dayN()+1;$('winInfo').textContent=`Você sobreviveu ${d} dias no Modo Survival (${DF().n.toLowerCase()}) e abateu ${P.kills} zumbi${P.kills===1?'':'s'}.`;
+  $('winInfo').textContent=`O helicóptero tirou você da cidade · Modo Survival, ${DF().n.toLowerCase()}`;$('winSum').innerHTML=summary();
   $('hud').hidden=true;$('win').classList.add('on');save();
 }
 
@@ -3179,15 +3239,15 @@ function win(){
 function save(){
   if(!P.alive||S.state==='menu')return;
   try{localStorage.setItem(KEY,JSON.stringify({x:P.x,z:P.z,lv:P.lv,yaw:P.yaw,hp:P.hp,food:P.food,water:P.water,stam:P.stam,bleed:P.bleed,inv:P.inv,eq:P.eq,hand:P.hand,kills:P.kills,
-    hours:S.hours,clock:S.clock,searched:S.searched,box:S.box,piles:S.piles,uid:S.uid,diff:S.diff,resc:S.resc,ann9:S.ann9,endless:S.endless,won:S.won,cash:P.cash,prep:S.prep,leave:S.leave,fat:P.fat,prepDay:S.prepDay,stock:S.stock,msn:S.msn,thr:P.thr,wx:S.wx}))}catch(e){}
+    hours:S.hours,clock:S.clock,searched:S.searched,box:S.box,piles:S.piles,uid:S.uid,diff:S.diff,resc:S.resc,ann9:S.ann9,endless:S.endless,won:S.won,cash:P.cash,prep:S.prep,leave:S.leave,fat:P.fat,prepDay:S.prepDay,stock:S.stock,msn:S.msn,thr:P.thr,wx:S.wx,st:S.st}))}catch(e){}
 }
 function loadSave(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
 function resetGame(data,diff){
   Object.assign(P,{x:START.x,z:START.z,y:0,lv:0,yaw:Math.PI*.744,pitch:0,hp:100,food:90,water:90,stam:100,bleed:false,inv:[],eq:{},hand:'melee',kills:0,atkCd:0,swing:0,alive:true,searching:null,shake:0,flashOn:true,run:false,burstLeft:0,crouch:false,jy:0,vy:0,jumping:false,eye:1.62,reload:null});
-  S.hours=8;S.clock=0;S.searched={};S.box={};S.piles=[];S.spawnT=0;S.hordeT=70;S.uid=1;S.diff=diff||'normal';S.resc=null;S.ann9=0;S.endless=0;S.won=0;P.cash=0;S.prep=0;S.leave=0;P.exh=0;P.fat=0;P.fatT=0;P.fatR=1;P.pantT=0;S.prepDay=null;S.stock=null;S.msn=null;P.thr=null;S.wx=null;WX.f=WX.r=WX.d=WX.fl=0;rain.visible=splash.visible=false;clearThrow();closeMsn();
+  S.st=newSt();S.why=null;CFP.t=-9;CFP.k=-1;for(const f of CFS)f.k=-1;_cfT=-9;S.hours=8;S.clock=0;S.searched={};S.box={};S.piles=[];S.spawnT=0;S.hordeT=70;S.uid=1;S.diff=diff||'normal';S.resc=null;S.ann9=0;S.endless=0;S.won=0;P.cash=0;S.prep=0;S.leave=0;P.exh=0;P.fat=0;P.fatT=0;P.fatR=1;P.pantT=0;S.prepDay=null;S.stock=null;S.msn=null;P.thr=null;S.wx=null;WX.f=WX.r=WX.d=WX.fl=0;rain.visible=splash.visible=false;clearThrow();closeMsn();
   if(data){
     Object.assign(P,{x:data.x,z:data.z,lv:data.lv|0,y:(data.lv|0)*FH,yaw:data.yaw,hp:data.hp,food:data.food,water:data.water,stam:data.stam,bleed:data.bleed,inv:data.inv||[],eq:data.eq||{},hand:data.hand||'melee',kills:data.kills});
-    S.hours=data.hours;S.clock=data.clock;S.searched=data.searched||{};S.box=data.box||{};S.piles=data.piles||[];S.uid=data.uid||1000;S.diff=data.diff||'normal';S.resc=data.resc||null;S.ann9=data.ann9||0;S.endless=data.endless||0;S.won=data.won||0;P.cash=data.cash||0;S.prep=data.prep||0;S.leave=data.leave||0;P.fat=data.fat||0;S.prepDay=data.prepDay??null;S.stock=data.stock||null;S.msn=data.msn||null;P.thr=data.thr||null;S.wx=data.wx||null;if(S.wx&&WXT[S.wx.k]){WX.f=WXT[S.wx.k].f;WX.r=WXT[S.wx.k].r;WX.d=WXT[S.wx.k].d}if(S.resc&&S.resc.t0!==undefined)S.resc.t0=-99;
+    S.hours=data.hours;S.clock=data.clock;Object.assign(S.st,data.st);S.searched=data.searched||{};S.box=data.box||{};S.piles=data.piles||[];S.uid=data.uid||1000;S.diff=data.diff||'normal';S.resc=data.resc||null;S.ann9=data.ann9||0;S.endless=data.endless||0;S.won=data.won||0;P.cash=data.cash||0;S.prep=data.prep||0;S.leave=data.leave||0;P.fat=data.fat||0;S.prepDay=data.prepDay??null;S.stock=data.stock||null;S.msn=data.msn||null;P.thr=data.thr||null;S.wx=data.wx||null;if(S.wx&&WXT[S.wx.k]){WX.f=WXT[S.wx.k].f;WX.r=WXT[S.wx.k].r;WX.d=WXT[S.wx.k].d}if(S.resc&&S.resc.t0!==undefined)S.resc.t0=-99;
   }else{
     P.eq.melee=mkItem('faca');P.inv.push(mkItem('agua',{x:0,y:0}),mkItem('lata',{x:1,y:0}),mkItem('bandagem',{x:2,y:0}));
   }
@@ -3316,7 +3376,7 @@ function updFires(dt){
     f.tick-=dt;if(f.tick<=0){f.tick=.25;_dmgQ=1;_dmgSrc='fire';const dm=35*.25*(1+.3*DAYF());
       for(const z of zombies){if(z.state==='dead'||z.lv!==f.lv)continue;const dx=z.x-f.x,dz=z.z-f.z;if(dx*dx+dz*dz>9.6)continue;z.burn=4;damageZ(z,dm,false)}
       _dmgQ=0}
-    f.ptick-=dt;if(f.ptick<=0&&P.lv===f.lv&&d<3&&P.y+P.jy<f.y+1){f.ptick=.5;hurtPlayer(7,0);if(Math.random()<.3)toast('Você está pegando fogo!',true)}
+    f.ptick-=dt;if(f.ptick<=0&&P.lv===f.lv&&d<3&&P.y+P.jy<f.y+1){f.ptick=.5;hurtPlayer(7,0,'Queimadura');if(Math.random()<.3)toast('Você está pegando fogo!',true)}
     if(f.t<=0){for(const sp of f.spr)scene.remove(sp);scene.remove(f.glow);f.glow.material.dispose();fires.splice(i,1)}
   }
   thrL.intensity=best&&bd<40?2.4*Math.min(1,best.t/1.5)*(1+.25*Math.sin(S.clock*17)):0;if(best)thrL.position.set(best.x,best.y+1.4,best.z);
@@ -3333,7 +3393,7 @@ function explode(p){
     _kbFrom={x,z,k:.3+2.4*(1-d/R)};damageZ(q,330*(1-Math.pow(d/R,1.3))*(1+.3*f),false,Math.random()<.5)}
   _kbFrom=null;
   const pd=Math.hypot(P.x-x,P.y+P.jy+.9-y,P.z-z);
-  if(P.lv===lv&&pd<R&&(pd<1.2||!blocked(x,z,P.x,P.z,lv)))hurtPlayer(115*Math.pow(1-pd/R,1.5),.4);
+  if(P.lv===lv&&pd<R&&(pd<1.2||!blocked(x,z,P.x,P.z,lv)))hurtPlayer(115*Math.pow(1-pd/R,1.5),.4,'Explosão');
   if(pd<35)P.shake=Math.max(P.shake,1.3*(1-pd/35));
   const s=spat(x,z,lv,160);if(s){noise(1.8,1.25*s.v+.1,1500,s.pan);tone(46,1.3,'sine',.9*s.v+.05,-22,s.pan);tone(95,.45,'sawtooth',.4*s.v,-60,s.pan,500)}
   noiseAt(x,z,90);
@@ -3411,7 +3471,7 @@ function acceptMsn(i){msnInit();const M=S.msn,m=M.offers[i];if(!m)return;if(M.ac
 function turnInMsn(i){const M=S.msn,m=M.active[i];if(!m||!msnDone(m))return;
   if(m.t==='fetch'){let left=m.n;for(let j=P.inv.length-1;j>=0&&left>0;j--){const o=P.inv[j];if(o.k!==m.k)continue;if(D[o.k].cat==='ammo'){const t=Math.min(o.n,left);o.n-=t;left-=t;if(o.n<=0)P.inv.splice(j,1)}else{P.inv.splice(j,1);left--}}}
   if(m.t==='pack'){const j=P.inv.findIndex(o=>o.k==='maleta'&&o.mid===m.id);if(j>=0)P.inv.splice(j,1)}
-  P.cash=(P.cash|0)+m.cash;let extra='';
+  P.cash=(P.cash|0)+m.cash;S.st.cash+=m.cash;S.st.msn++;let extra='';
   if(m.rk){const it=D[m.rk].cat==='gun'?mkItem(m.rk,{a:D[m.rk].mag}):mkItem(m.rk);if(addToBag(it))extra=' + '+D[m.rk].n;else{dropToGround(it);extra=' + '+D[m.rk].n+' (no chão)'}}
   M.active.splice(i,1);M.done=(M.done|0)+1;sfx.pick();toast('Missão cumprida! +$ '+m.cash+extra);invRefresh();msnRender();
 }
@@ -3598,7 +3658,8 @@ function setInt(lbl){
 }
 function applyHel(el){
   const p=cfg.hud.pos[el.dataset.h];if(!p)return;
-  el.style.left=p.x+'%';el.style.top=p.y+'%';el.style.setProperty('--s',p.s);el.classList.toggle('hid',!!p.hid);
+  // --sl/--sr: espaço da câmera frontal; os botões do canto se afastam e o centro da tela não muda
+  el.style.left=p.x<50?`calc(${p.x}% + var(--sl)*${(1-p.x/50).toFixed(4)})`:`calc(${p.x}% - var(--sr)*${(p.x/50-1).toFixed(4)})`;el.style.top=p.y+'%';el.style.setProperty('--s',p.s);el.classList.toggle('hid',!!p.hid);
 }
 function buildHud(){
   for(const b of Array.from(document.querySelectorAll('#hud .hb')))b.remove();
@@ -3930,7 +3991,7 @@ $('sens').value=cfg.sens;$('sens').oninput=e=>{cfg.sens=+e.target.value;saveCfg(
 const zmTxt=()=>{$('bZm').textContent=cfg.zm===false?'Simples (leve)':'Detalhados'};$('bZm').onclick=()=>{cfg.zm=cfg.zm===false;zmTxt();saveCfg()};zmTxt();
 for(const b of document.querySelectorAll('#qual button'))b.onclick=()=>{cfg.q=+b.dataset.q;saveCfg();resize();markQ()};
 function markQ(){for(const b of document.querySelectorAll('#qual button'))b.classList.toggle('on',+b.dataset.q===cfg.q)}
-function showTitle(){const s=loadSave();$('bContinue').style.display=s?'':'none';$('title').classList.add('on');S.state='menu'}
+function showTitle(){$('recs').textContent=recLine();const s=loadSave();$('bContinue').style.display=s?'':'none';$('title').classList.add('on');S.state='menu'}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});
 addEventListener('keydown',e=>{input.keys[e.code]=true;
   if(S.state==='play'&&uiOpen()){if(e.code==='Escape'||e.code==='KeyE')closeShop();return}
@@ -4029,8 +4090,10 @@ function openMap(){
   $('mapScreen').classList.add('on');sizeMap();MP.cx=P.x;MP.cz=P.z;MP.k=Math.max(1.3,mapFit());mapClamp();drawMap();
 }
 // dentro do app Android: sem botão de tela cheia e com o botão Voltar do celular
-const VER='8.9.2',APP=/DiasMortosApp/.test(navigator.userAgent);
+const VER='9.0',APP=/DiasMortosApp/.test(navigator.userAgent);
 $('ver').textContent='v'+VER;if(APP)$('bFull').style.display='none';
+window.appInset=(l,r)=>{const s=document.documentElement.style;s.setProperty('--sl',l+'px');s.setProperty('--sr',r+'px')};
+$('recs').textContent=recLine();
 window.appBack=()=>{ // devolve true quando o jogo tratou o Voltar; false = o app pergunta se quer sair
   if($('audio').classList.contains('on')){closeAudio();return true}
   if(S.state==='play'){if(INV.open)closeInv();else if(uiOpen())closeShop();else setPause(true);return true}
@@ -4104,8 +4167,8 @@ function update(dt){
   else P.stam=Math.min(100,P.stam+(moving?9:16)*dt*(P.eq.feet?(D[P.eq.feet.k].stamR||1.25):1));
   const need=DF().need;
   P.food=Math.max(0,P.food-dt*.062*need);P.water=Math.max(0,P.water-dt*(wantRun?(P.exh?.5:.2):.105)*need*(1+.25*Math.max(0,P.fat-2)));
-  if(P.bleed)P.hp-=dt*.9;
-  if(P.food<=0||P.water<=0)P.hp-=dt*.35;
+  if(P.bleed){P.hp-=dt*.9;if(P.hp<=0)S.why='Sangramento'}
+  if(P.food<=0||P.water<=0){P.hp-=dt*.35;if(P.hp<=0)S.why=P.water<=0?'Sede':'Fome'}
   else if(P.food>40&&P.water>40&&!P.bleed&&P.hp<100)P.hp=Math.min(100,P.hp+dt*.28);
   if(P.hp<=0&&P.alive){die();return}
   if(P.rcv>0){const k=Math.min(P.rcv,P.rcvR*dt);P.pitch-=k;P.rcv-=k}P.bloom=Math.max(0,(P.bloom||0)-dt*.1);
@@ -4191,6 +4254,7 @@ function frame(t){
   requestAnimationFrame(frame);
   const dt=Math.min((t-S.last)/1000,.05);S.last=t;if(!(dt>0))return;
   fpsN++;fpsT+=dt;if(fpsT>1){fps=fpsN/fpsT;fpsN=0;fpsT=0}
+  if(S.state==='menu')cityWant(START.x,START.z);cityTick(S.state==='menu'?5:1.5);
   if(S.state==='play'&&innerHeight<innerWidth)update(dt);
   if(S.state==='dead'){deathCam(dt);return}
   if(S.state==='map')return;
@@ -4226,7 +4290,7 @@ markQ();resize();buildHud();
 resetGame(null);showTitle();showWeapon();
 requestAnimationFrame(frame);
 $('loading').classList.add('off');
-window.__dm={roofAt,blocked3,spawns,attack,navOk,navField,route,_rtv:()=>_rt,NAV,newZombie,freeSpot,ZM,camera,gunModel,showWeapon,HERO,NPCS,DTH,die,cfg,input,szGate,updWx,WX,WXT,wxSet,MU,muLevel,muTick,busG,openAudio,closeAudio,roofH,thunder,projs,fires,throwNow,thrCycle,explode,ignite,lureAt,MSN,openMsn,closeMsn,acceptMsn,turnInMsn,rollOffers,missionKill,msnDone,msnProg,objText,WTOW,HELI,HELIP,SZ,SHOP,openShop,shopDo,shopTap,dayN,camPos:()=>camera.position,shootRay,shotZ,zCaps,zsfx,spat,audioInit,A,blocked,jump,toggleCrouch,openMap,closeMap,specials,buildings,collide,doors,stairs,containers,S,P,D,INV,zombies,startGame,update,hurtPlayer,attack,horde,findInteract,toggleDoor,levelStep,doInteract,equipItem,addToBag,mkItem,makeLoot,openInv,closeInv,invRender,renderer,openEdit,closeEdit,damageZ,rampAt,drawZombies,get fps(){return fps},iconOf,cycleWeapon,startReload};
+window.__dm={cityRoute,cityWant,cityTick,cityField,cityBuild,CG,CW,CTD,_cq,win,updateZ,summary,roofAt,blocked3,spawns,attack,navOk,navField,route,_rtv:()=>_rt,NAV,newZombie,freeSpot,ZM,camera,gunModel,showWeapon,HERO,NPCS,DTH,die,cfg,input,szGate,updWx,WX,WXT,wxSet,MU,muLevel,muTick,busG,openAudio,closeAudio,roofH,thunder,projs,fires,throwNow,thrCycle,explode,ignite,lureAt,MSN,openMsn,closeMsn,acceptMsn,turnInMsn,rollOffers,missionKill,msnDone,msnProg,objText,WTOW,HELI,HELIP,SZ,SHOP,openShop,shopDo,shopTap,dayN,camPos:()=>camera.position,shootRay,shotZ,zCaps,zsfx,spat,audioInit,A,blocked,jump,toggleCrouch,openMap,closeMap,specials,buildings,collide,doors,stairs,containers,S,P,D,INV,zombies,startGame,update,hurtPlayer,attack,horde,findInteract,toggleDoor,levelStep,doInteract,equipItem,addToBag,mkItem,makeLoot,openInv,closeInv,invRender,renderer,openEdit,closeEdit,damageZ,rampAt,drawZombies,get fps(){return fps},iconOf,cycleWeapon,startReload};
 })();
 </script>
 </body>
